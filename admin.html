@@ -1,0 +1,903 @@
+khang.nvm.2819@aptechlearning.edu.vn
+ont-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body{
+  margin: 0;
+  background: linear-gradient(180deg, #eef7f1 0%, #f6fbf9 100%);
+  min-height: 100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  color:#222;
+}
+
+.container{
+  width:100%;
+  max-width:720px;
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  padding:28px;
+}
+
+h1{
+  margin:0 0 18px 0;
+  font-size:20px;
+  color:var(--accent);
+}
+
+.form-row{
+  display:flex;
+  flex-direction:column;
+  margin-bottom:14px;
+}
+
+label{
+  margin-bottom:6px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="date"],
+select {
+  padding:10px 12px;
+  border:1px solid #d8e6df;
+  border-radius:8px;
+  outline:none;
+  font-size:15px;
+  transition: border-color .15s, box-shadow .15s;
+  background: #fcfffd;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(46,139,87,0.08);
+}
+
+.form-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top:8px;
+}
+
+button{
+  padding:10px 14px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:var(--accent);
+  color:white;
+  font-weight:600;
+  box-shadow: 0 6px 12px rgba(46,139,87,0.12);
+}
+
+button.secondary{
+  background:transparent;
+  color:var(--accent);
+  border:1px solid #cce6d8;
+  box-shadow:none;
+  font-weight:600;
+}
+
+.error {
+  border-color: var(--error) !important;
+  box-shadow: 0 0 0 3px rgba(217,83,79,0.08);
+}
+
+.error-message{
+  margin-top:12px;
+  color:var(--error);
+  font-weight:600;
+}
+
+.confirmation{
+  margin-top:18px;
+  padding:16px;
+  border-radius:10px;
+  background: linear-gradient(180deg,#f0fff4,#eaffef);
+  border:1px solid #d8f3de;
+  color:#135b2f;
+  font-weight:600;
+}
+
+small.hint{
+  display:block;
+  margin-top:6px;
+  color:var(--muted);
+  font-size:13px;
+}
+function setMinDate(){
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+  })();
+
+  function resetFieldStyles() {
+    [fullName, email, classType, preferredDate, timeSlot].forEach(el => {
+      el.classList.remove('error');
+    });
+    formError.hidden = true;
+    formError.textContent = "";
+  }
+
+  function showFormError(message) {
+    formError.textContent = message;
+    formError.hidden = false;
+  }
+
+  function validateEmail(emailStr) {
+    // Simple, practical email regex (not perfect but OK for form validation)
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(emailStr);
+  }
+
+  function isDateTodayOrFuture(dateStr) {
+    if (!dateStr) return false;
+    const selected = new Date(dateStr + "T00:00:00");
+    const today = new Date();
+    // zero out time for today comparison
+    today.setHours(0,0,0,0);
+    return selected.getTime() >= today.getTime();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    resetFieldStyles();
+
+    let valid = true;
+    const nameVal = fullName.value.trim();
+    const emailVal = email.value.trim();
+    const classVal = classType.value;
+    const dateVal = preferredDate.value;
+    const slotVal = timeSlot.value;
+
+    // Validation rules:
+    // Full Name: at least 3 characters
+    if (nameVal.length < 3) {
+      valid = false;
+      fullName.classList.add('error');
+    }
+
+    // Email: valid format
+    if (!validateEmail(emailVal)) {
+      valid = false;
+      email.classList.add('error');
+    }
+
+    // Class type required
+    if (!classVal) {
+      valid = false;
+      classType.classList.add('error');
+    }
+
+    // Preferred date: today or future
+    if (!isDateTodayOrFuture(dateVal)) {
+      valid = false;
+      preferredDate.classList.add('error');
+    }
+
+    // Time slot required
+    if (!slotVal) {
+      valid = false;
+      timeSlot.classList.add('error');
+    }
+
+    if (!valid) {
+      // JavaScript Error Handling requirement: show message and clear inputs
+      showFormError("Please correct the highlighted fields and try again.");
+      // Clear inputs (as requested)
+      form.reset();
+      // reset min date and re-apply it (so UI keeps min)
+      (function setMinDateAgain(){
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+      })();
+      return;
+    }
+
+    // Success: display confirmation summary
+    const formattedDate = (new Date(dateVal + "T00:00:00")).toLocaleDateString(undefined, {
+      year: "numeric", month: "2-digit", day: "2-digit"
+    });
+
+    confirmation.hidden = false;
+    confirmation.innerHTML = `
+(function setMinDate(){
+
+    const today = new Date();
+
+    const yyyy = today.getFullYear();
+
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+
+    const dd = String(today.getDate()).padStart(2, "0");
+
+    preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+
+  })();
+
+
+
+  function resetFieldStyles() {
+
+    [fullName, email, classType, preferredDate, timeSlot].forEach(el => {
+
+      el.classList.remove('error');
+
+    });
+
+    formError.hidden = true;
+
+    formError.textContent = "";
+
+  }
+
+
+
+  function showFormError(message) {
+
+    formError.textContent = message;
+
+    formError.hidden = false;
+
+  }
+
+
+
+  function validateEmail(emailStr) {
+
+    // Simple, practical email regex (not perfect but OK for form validation)
+
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return re.test(emailStr);
+
+  }
+
+
+
+  function isDateTodayOrFuture(dateStr) {
+
+    if (!dateStr) return false;
+
+    const selected = new Date(dateStr + "T00:00:00");
+
+    const today = new Date();
+
+    // zero out time for today comparison
+
+    today.setHours(0,0,0,0);
+
+    return selected.getTime() >= today.getTime();
+
+  }
+
+
+
+  form.addEventListener("submit", (e) => {
+
+    e.preventDefault();
+
+    resetFieldStyles();
+
+
+
+    let valid = true;
+
+    const nameVal = fullName.value.trim();
+
+    const emailVal = email.value.trim();
+
+    const classVal = classType.value;
+
+    const dateVal = preferredDate.value;
+
+    const slotVal = timeSlot.value;
+
+
+
+    // Validation rules:
+
+    // Full Name: at least 3 characters
+
+    if (nameVal.length < 3) {
+
+      valid = false;
+
+      fullName.classList.add('error');
+
+    }
+
+
+
+    // Email: valid format
+
+    if (!validateEmail(emailVal)) {
+
+      valid = false;
+
+      email.classList.add('error');
+
+    }
+
+
+
+    // Class type required
+
+    if (!classVal) {
+
+      valid = false;
+
+      classType.classList.add('error');
+
+    }
+
+
+
+    // Preferred date: today or future
+
+    if (!isDateTodayOrFuture(dateVal)) {
+
+      valid = false;
+
+      preferredDate.classList.add('error');
+
+    }
+
+
+
+    // Time slot required
+
+    if (!slotVal) {
+
+      valid = false;
+
+      timeSlot.classList.add('error');
+
+    }
+
+
+
+    if (!valid) {
+
+      // JavaScript Error Handling requirement: show message and clear inputs
+
+      showFormError("Please correct the highlighted fields and try again.");
+
+      // Clear inputs (as requested)
+
+      form.reset();
+
+      // reset min date and re-apply it (so UI keeps min)
+
+      (function setMinDateAgain(){
+
+        const today = new Date();
+
+        const yyyy = today.getFullYear();
+
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+
+        const dd = String(today.getDate()).padStart(2, "0");
+
+        preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+
+      })();
+
+      return;
+
+    }
+
+
+
+    // Success: display confirmation summary
+
+    const formattedDate = (new Date(dateVal + "T00:00:00")).toLocaleDateString(undefined, {
+
+      year: "numeric", month: "2-digit", day: "2-digit"
+
+    });
+// Utility: set min date for date input to today
+  (function setMinDate(){
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+  })();
+
+  function resetFieldStyles() {
+    [fullName, email, classType, preferredDate, timeSlot].forEach(el => {
+      el.classList.remove('error');
+    });
+    formError.hidden = true;
+    formError.textContent = "";
+  }
+
+  function showFormError(message) {
+    formError.textContent = message;
+    formError.hidden = false;
+  }
+
+  function validateEmail(emailStr) {
+    // Simple, practical email regex (not perfect but OK for form validation)
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(emailStr);
+  }
+
+  function isDateTodayOrFuture(dateStr) {
+    if (!dateStr) return false;
+    const selected = new Date(dateStr + "T00:00:00");
+    const today = new Date();
+    // zero out time for today comparison
+    today.setHours(0,0,0,0);
+    return selected.getTime() >= today.getTime();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    resetFieldStyles();
+
+    let valid = true;
+    const nameVal = fullName.value.trim();
+    const emailVal = email.value.trim();
+    const classVal = classType.value;
+    const dateVal = preferredDate.value;
+    const slotVal = timeSlot.value;
+
+    // Validation rules:
+    // Full Name: at least 3 characters
+    if (nameVal.length < 3) {
+      valid = false;
+      fullName.classList.add('error');
+    }
+
+    // Email: valid format
+    if (!validateEmail(emailVal)) {
+      valid = false;
+      email.classList.add('error');
+    }
+
+    // Class type required
+    if (!classVal) {
+      valid = false;
+      classType.classList.add('error');
+    }
+
+    // Preferred date: today or future
+    if (!isDateTodayOrFuture(dateVal)) {
+      valid = false;
+      preferredDate.classList.add('error');
+    }
+
+    // Time slot required
+    if (!slotVal) {
+      valid = false;
+      timeSlot.classList.add('error');
+    }
+
+    if (!valid) {
+      // JavaScript Error Handling requirement: show message and clear inputs
+      showFormError("Please correct the highlighted fields and try again.");
+      // Clear inputs (as requested)
+      form.reset();
+      // reset min date and re-apply it (so UI keeps min)
+      (function setMinDateAgain(){
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+      })();
+      return;
+    }
+
+    // Success: display confirmation summary
+    const formattedDate = (new Date(dateVal + "T00:00:00")).toLocaleDateString(undefined, {
+      year: "numeric", month: "2-digit", day: "2-digit"
+    });
+
+    confirmation.hidden = false;
+confirmation.innerHTML = `
+      Thank you, <strong>${escapeHtml(nameVal)}</strong>! You have registered for <strong>${escapeHtml(classVal)}</strong> on <strong>${escapeHtml(formattedDate)}</strong> during the <strong>${escapeHtml(slotVal)}</strong> slot.
+    `;
+
+    // Clear the form after success (nice UX)
+    form.reset();
+    // re-apply min date
+    (function setMinDateAgain(){
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      preferredDate.setAttribute("min", `${yyyy}-${mm}-${dd}`);
+    })();
+
+    // hide any previous error
+    formError.hidden = true;
+  });
+
+  clearBtn.addEventListener("click", () => {
+    form.reset();
+    resetFieldStyles();
+    confirmation.hidden = true;
+  });
+
+  // small utility to escape HTML to avoid injection when inserting user text
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, function (m) {
+      return ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[m];
+    });
+  }
+});
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fitness Class Registration</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Fitness Class Registration Form</h1>
+
+    <form id="registrationForm" novalidate>
+      <div class="form-row">
+        <label for="fullName">Full Name</label>
+        <input id="fullName" name="fullName" type="text" required />
+      </div>
+
+      <div class="form-row">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+
+      <div class="form-row">
+        <label for="classType">Class Type</label>
+        <select id="classType" name="classType" required>
+          <option value="">-- Chọn lớp --</option>
+          <option>Yoga</option>
+          <option>HIIT</option>
+          <option>Pilates</option>
+          <option>Zumba</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="preferredDate">Preferred Date</label>
+        <input id="preferredDate" name="preferredDate" type="date" required />
+      </div>
+
+      <div class="form-row">
+        <label for="timeSlot">Time Slot</label>
+        <select id="timeSlot" name="timeSlot" required>
+          <option value="">-- Chọn ca --</option>
+          <option>Morning</option>
+          <option>Afternoon</option>
+          <option>Evening</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="registerBtn">Register Class</button>
+        <button type="button" id="clearBtn" class="secondary">Clear</button>
+      </div>
+
+      <p id="formError" class="error-message" aria-live="polite" hidden></p>
+    </form>
+
+    <section id="confirmation" class="confirmation" hidden aria-live="polite"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("calorieForm");
+  const foodName = document.getElementById("foodName");
+  const calories = document.getElementById("calories");
+  const mealType = document.getElementById("mealType");
+  const foodList = document.getElementById("foodList");
+  const totalCaloriesDiv = document.getElementById("totalCalories");
+
+  let foods = [];
+
+  // Render danh sách món ăn vào bảng
+  function renderTable() {
+    foodList.innerHTML = "";
+
+    foods.forEach((food, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${escapeHtml(food.name)}</td>
+        <td>${food.calories}</td>
+        <td>${escapeHtml(food.meal)}</td>
+        <td><button class="delete-btn" data-index="${index}">Delete</button></td>
+      `;
+      foodList.appendChild(row);
+    });
+
+    updateTotalCalories();
+  }
+
+  // Tính tổng calories
+  function updateTotalCalories() {
+    const total = foods.reduce((sum, item) => sum + item.calories, 0);
+    totalCaloriesDiv.textContent = `Total Calories: ${total}`;
+  }
+
+  // Xử lý submit form
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nameVal = foodName.value.trim();
+    const calVal = parseInt(calories.value);
+    const mealVal = mealType.value;
+
+    if (!nameVal || !calVal || !mealVal) {
+      alert("Please fill all fields before adding!");
+      return;
+    }
+
+    const newFood = {
+      name: nameVal,
+      calories: calVal,
+      meal: mealVal
+    };
+
+    foods.push(newFood);
+    renderTable();
+
+    // Reset form
+    form.reset();
+    foodName.focus();
+  });
+
+  // Xử lý nút delete
+  foodList.addEventListener("click", (e) => {
+    if (e.target.classList.contains("delete-btn")) {
+      const index = e.target.getAttribute("data-index");
+      foods.splice(index, 1);
+      renderTable();
+    }
+  });
+
+  // Chống XSS khi in text người dùng
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[m]));
+  }
+});
+:root {
+  --accent: #2e8b57;
+  --bg: #f6fbf9;
+  --error: #d9534f;
+  --shadow: 0 4px 10px rgba(0,0,0,0.08);
+  font-family: Inter, Arial, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  margin: 0;
+  padding: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.container {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 700px;
+  width: 100%;
+  box-shadow: var(--shadow);
+}
+
+h1, h2 {
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 4px;
+  display: block;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #cde2d5;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(46,139,87,0.15);
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #25754b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  background: #f2f8f5;
+  color: #333;
+}
+
+tr:hover td {
+  background: #f9fdfb;
+}
+
+.total {
+  margin-top: 12px;
+  font-weight: bold;
+  color: var(--accent);
+  text-align: right;
+}
+
+.delete-btn {
+  background: #fff;
+  border: 1px solid #ccc;
+  color: var(--error);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.delete-btn:hover {
+  border-color: var(--error);
+  background: #ffecec;
+}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calorie Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Calorie Tracker</h1>
+
+    <form id="calorieForm" novalidate>
+      <div class="form-row">
+        <label for="foodName">Food Name</label>
+        <input type="text" id="foodName" placeholder="e.g. Apple" required />
+      </div>
+
+      <div class="form-row">
+        <label for="calories">Calories</label>
+        <input type="number" id="calories" placeholder="e.g. 95" min="1" required />
+      </div>
+
+      <div class="form-row">
+        <label for="mealType">Meal Type</label>
+        <select id="mealType" required>
+          <option value="">-- Select meal --</option>
+          <option>Breakfast</option>
+          <option>Lunch</option>
+          <option>Dinner</option>
+          <option>Snack</option>
+        </select>
+      </div>
+
+      <button type="submit" id="addFoodBtn">Add Food</button>
+    </form>
+
+    <section class="log-section">
+      <h2>Calorie Log</h2>
+      <table id="foodTable">
+        <thead>
+          <tr>
+            <th>Food</th>
+            <th>Calories</th>
+            <th>Meal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="foodList"></tbody>
+      </table>
+      <div id="totalCalories" class="total">Total Calories: 0</div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trang quản trị</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="admin-container">
+      <h2>Quản lý người dùng</h2>
+      <button id="logoutBtn">Đăng xuất</button>
+
+      <form id="addUserForm">
+        <input type="text" id="name" placeholder="Họ tên" required />
+        <input type="email" id="userEmail" placeholder="Email" required />
+        <input type="text" id="role" placeholder="Vai trò" required />
+        <button type="submit">Thêm người dùng</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Họ tên</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+            <th>Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
